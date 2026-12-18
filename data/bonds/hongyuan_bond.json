@@ -1,0 +1,8 @@
+{
+  "bond_name": "宏远纺织股份有限公司2026年面向专业投资者公开发行公司债券（第一期）【虚构模拟债券】",
+  "data_note": "虚构模拟债券参数，仅用于课程作业测试。",
+  "face_value_total": 60000,
+  "coupon_rate_percent": 5.5,
+  "term_years": 3,
+  "use_of_proceeds": "补充流动资金及偿还供应商欠款（模拟用途）"
+}

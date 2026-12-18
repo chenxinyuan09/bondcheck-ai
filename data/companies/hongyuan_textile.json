@@ -1,0 +1,38 @@
+{
+  "company_name": "宏远纺织股份有限公司【虚构模拟企业，不指向任何真实主体】",
+  "data_note": "本文件全部数据与陈述均为课程作业虚构模拟，不指向、不基于任何真实企业；如有雷同纯属巧合。本案例设计为资产负债率上升、现金流恶化、可分配利润不足以覆盖债券年度利息的风险样本。",
+  "currency_unit": "万元",
+  "distributable_profit_basis": "合并报表口径可供分配利润（模拟口径；实际项目应以审计报告及发行人律师复核口径为准）",
+  "company_nature": "股份有限公司（非上市，民营企业）【虚构】",
+  "org_status": {
+    "description": "已设立股东大会、董事会、监事会和经营管理机构；近三年存在董事缺位未补选情形【虚构陈述】",
+    "evidence_provided": true,
+    "evidence_note": "公司治理文件齐备，但存在董事缺位事项（模拟提供，供后续核查关注）"
+  },
+  "existing_defaults": {
+    "status": "none",
+    "description": "无已公开发行的公司债券违约情形；2025年存在一笔银行借款利息逾期 15 天后结清（经营性逾期，非债券违约）【虚构陈述】",
+    "evidence_provided": true,
+    "evidence_note": "征信报告正常，附借款利息逾期说明（模拟提供，供后续核查关注）"
+  },
+  "historical_proceeds_changes": {
+    "has_changes": false,
+    "description": "无历史公开发行公司债券募集资金用途变更情形【虚构陈述】",
+    "evidence_provided": true,
+    "evidence_note": "无存续公司债券（模拟提供）"
+  },
+  "financials": [
+    {"year": 2023, "total_assets": 380000, "total_liabilities": 228000, "net_assets": 152000,
+     "current_assets": 190000, "current_liabilities": 140000, "inventory": 95000,
+     "operating_revenue": 260000, "operating_cost": 221000,
+     "net_profit": 6000, "distributable_profit": 5200, "operating_cash_flow": 18000},
+    {"year": 2024, "total_assets": 400000, "total_liabilities": 252000, "net_assets": 148000,
+     "current_assets": 195000, "current_liabilities": 155000, "inventory": 100000,
+     "operating_revenue": 245000, "operating_cost": 214000,
+     "net_profit": 2500, "distributable_profit": 1800, "operating_cash_flow": 6000},
+    {"year": 2025, "total_assets": 410000, "total_liabilities": 274700, "net_assets": 135300,
+     "current_assets": 200000, "current_liabilities": 170000, "inventory": 105000,
+     "operating_revenue": 230000, "operating_cost": 205000,
+     "net_profit": -4000, "distributable_profit": -2500, "operating_cash_flow": -9000}
+  ]
+}

@@ -216,12 +216,19 @@ def write_working_paper_csv(result, path):
                 w.writerow(["财务指标", block["year"], ind["label"], ind["formula"],
                             ind["substitution"], ind["display"], ind["unit"], ind["note"]])
         cov = result["coverage"]
+        bond = result["bond"]
+        dp_values = [str(b["raw_inputs"]["distributable_profit"]["value_wan"]) for b in result["yearly"]]
         w.writerow(["覆盖倍数测算", "-", "最近三年平均可分配利润",
-                    "三年可分配利润之和/3", "-", fmt(cov["avg_distributable_profit_wan"]), "万元", ""])
+                    "三年可分配利润之和/3", "(" + "+".join(dp_values) + ")/3",
+                    fmt(cov["avg_distributable_profit_wan"]), "万元", ""])
         w.writerow(["覆盖倍数测算", "-", "债券一年利息",
-                    "发行总额(面值)×票面利率", "-", fmt(cov["annual_interest_wan"]), "万元", ""])
+                    "发行总额(面值)×票面利率÷100（利率按百分数输入）",
+                    f"{bond['face_value_total_wan']}×{bond['coupon_rate_percent']}/100",
+                    fmt(cov["annual_interest_wan"]), "万元", ""])
         w.writerow(["覆盖倍数测算", "-", "可分配利润覆盖倍数",
-                    "平均可分配利润/债券一年利息", "-", fmt(cov["coverage_multiple"]), "倍",
+                    "平均可分配利润/债券一年利息",
+                    f"{cov['avg_distributable_profit_wan']}/{cov['annual_interest_wan']}",
+                    fmt(cov["coverage_multiple"]), "倍",
                     f"门槛≥{cov['threshold']}（面向专业投资者公开发行）" + ("；" + cov["note"] if cov["note"] else "")])
         for chk in result["identity_checks"]:
             w.writerow(["勾稽校验", chk["year"], "资产=负债+净资产", "资产总额-负债总额-净资产",

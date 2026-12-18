@@ -1,0 +1,38 @@
+{
+  "company_name": "华明钢铁（集团）有限公司【虚构模拟企业·监管证明资料缺失测试版】",
+  "data_note": "本文件全部数据与陈述均为课程作业虚构模拟，不指向、不基于任何真实企业；本版本专门用于测试：财务数据达标但非财务监管证明材料缺失时，系统不得将未知事项判定为满足发行条件。",
+  "currency_unit": "万元",
+  "distributable_profit_basis": "合并报表口径可供分配利润（模拟口径；实际项目应以审计报告及发行人律师复核口径为准）",
+  "company_nature": "有限责任公司（非上市，国有参股的混合所有制企业）【虚构】",
+  "org_status": {
+    "description": "自述已设立股东会、董事会、监事会和经营管理机构【虚构陈述，未提供证明】",
+    "evidence_provided": false,
+    "evidence_note": "未提供公司章程、三会决议等组织机构运行证明材料——按未知/待核实处理"
+  },
+  "existing_defaults": {
+    "status": "unknown",
+    "description": "未提供征信报告及存续债务兑付记录，是否有违约或延迟支付本息情形无法核实【缺失】",
+    "evidence_provided": false,
+    "evidence_note": "证明缺失——按未知/待核实处理"
+  },
+  "historical_proceeds_changes": {
+    "has_changes": "unknown",
+    "description": "未提供历史募集资金使用报告，是否存在用途变更无法核实【缺失】",
+    "evidence_provided": false,
+    "evidence_note": "证明缺失——按未知/待核实处理"
+  },
+  "financials": [
+    {"year": 2023, "total_assets": 900000, "total_liabilities": 495000, "net_assets": 405000,
+     "current_assets": 450000, "current_liabilities": 300000, "inventory": 180000,
+     "operating_revenue": 750000, "operating_cost": 630000,
+     "net_profit": 48000, "distributable_profit": 42000, "operating_cash_flow": 85000},
+    {"year": 2024, "total_assets": 960000, "total_liabilities": 518400, "net_assets": 441600,
+     "current_assets": 480000, "current_liabilities": 315000, "inventory": 190000,
+     "operating_revenue": 800000, "operating_cost": 664000,
+     "net_profit": 54000, "distributable_profit": 47000, "operating_cash_flow": 90000},
+    {"year": 2025, "total_assets": 1020000, "total_liabilities": 530400, "net_assets": 489600,
+     "current_assets": 510000, "current_liabilities": 330000, "inventory": 200000,
+     "operating_revenue": 860000, "operating_cost": 705600,
+     "net_profit": 62000, "distributable_profit": 56000, "operating_cash_flow": 98000}
+  ]
+}
