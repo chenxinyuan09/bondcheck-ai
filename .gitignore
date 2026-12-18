@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# macOS
+.DS_Store
+
+# 本项目：运行原始日志仅存本地，不入库（脱敏证据在 outputs/<run_id>/evidence/）
+outputs/**/logs_raw/
