@@ -227,3 +227,6 @@ __marimo__/
 
 # 本项目：运行原始日志仅存本地，不入库（脱敏证据在 outputs/<run_id>/evidence/）
 outputs/**/logs_raw/
+
+# 阶段6：一次性人工审批文件（闸门1/闸门2的本地交互文件，不入库）
+gate_approval.txt

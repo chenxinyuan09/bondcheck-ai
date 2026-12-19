@@ -1,0 +1,14 @@
+{
+  "step": "check",
+  "agent": "bond-regulatory-researcher",
+  "ok": true,
+  "exit_code": 0,
+  "session_id": "session_c00a3375-b60b-4f1b-a2cf-f870ffa7b633",
+  "duration_sec": 108.5,
+  "at": "2026-12-19T20:19:41",
+  "artifacts": [
+    "checks/02_regulatory_checklist.md",
+    "checks/02_checks.json"
+  ],
+  "structure_errors": null
+}

@@ -1,0 +1,99 @@
+{
+  "run_id": "run-20261219-201709",
+  "created_at": "2026-12-19T20:17:09",
+  "updated_at": "2026-12-20T00:35:23",
+  "status": "DELIVERED",
+  "company_path": "/Users/yuan/aic/bondcheck-ai/data/companies/huaming_steel.json",
+  "bond_path": "/Users/yuan/aic/bondcheck-ai/data/bonds/huaming_bond.json",
+  "input_hashes": {
+    "company": "27a9cd2bdf2b6b2dd05d8200e85e223726852290fb8113f7a63eb9f5641d34f4",
+    "bond": "07ce4abc0b494d0e75542d49fca2019a9350f4dbc5b3ca78f5c7688041039f8d"
+  },
+  "artifact_hashes": {
+    "/Users/yuan/aic/bondcheck-ai/outputs/run-20261219-201709/analysis/01_financial_analysis.md": "a1cddf65ed3a64525734e57cfbe8a2b0b200410671ce0774126ce4d77218a26d",
+    "/Users/yuan/aic/bondcheck-ai/outputs/run-20261219-201709/evidence/analyze.json": "fba3b9ff8e8deeba05a7882371bb4634a56f7e75e45875e221791e43684c4be8",
+    "/Users/yuan/aic/bondcheck-ai/outputs/run-20261219-201709/checks/02_regulatory_checklist.md": "d0998c4a96be0fea9341030d7e4aae7cb1ed2877022d4d2cea101bee0c6949a0",
+    "/Users/yuan/aic/bondcheck-ai/outputs/run-20261219-201709/checks/02_checks.json": "5e1d54d30d9a0fb448ec36f947981c78b7d3df06c3920fce90db70e0c717f482",
+    "/Users/yuan/aic/bondcheck-ai/outputs/run-20261219-201709/evidence/check.json": "c3208cd1f8fa96cb7fa5c04e80fd5ed98964c1d1b0cc220f8db9459060f9639f",
+    "/Users/yuan/aic/bondcheck-ai/outputs/run-20261219-201709/report/03_draft_report.md": "9399449a244bfd8cc1e4f08f1960be4d620cdbb2af9c514395a84459c47d928b",
+    "/Users/yuan/aic/bondcheck-ai/outputs/run-20261219-201709/evidence/write.json": "0d73296d2551bb69b5da04485a028bbc51c304a7edb975160a3871214e72567e",
+    "/Users/yuan/aic/bondcheck-ai/outputs/run-20261219-201709/review/04_review_round1.md": "78477d04a836df5a98fbddd7e255e7ae6c7a9fef5c8a770d8c3b27c761798e66",
+    "/Users/yuan/aic/bondcheck-ai/outputs/run-20261219-201709/evidence/review.json": "e93a4783daa428ac3cbd9215edac1b8bfc6e0158ab39e13a23cdb2ae1de68209"
+  },
+  "kb": {
+    "path": "/Users/yuan/aic/bondcheck-ai/knowledge/regulations.json",
+    "sha256": "a7f38de473801c6f4afe2c47fc2c997181859ee2e2d8b7827573769c6bbd8ff7",
+    "version": "1.0.0"
+  },
+  "steps": {
+    "gate1": "done",
+    "calc": "done",
+    "analyze": "done",
+    "check": "done",
+    "write": "done",
+    "write_r1": "done",
+    "review": "done",
+    "review_r1": "done"
+  },
+  "round": 1,
+  "reviews": {
+    "1": "PASS"
+  },
+  "issuance_screen": {
+    "coverage_multiple": 7.6719576719576725,
+    "meets_coverage_threshold": true,
+    "source": "calc_results.json（Python 计算）"
+  },
+  "history": [
+    {
+      "step": "gate1",
+      "at": "2026-12-19T20:17:09"
+    },
+    {
+      "step": "calc",
+      "at": "2026-12-19T20:17:09",
+      "screen": {
+        "coverage_multiple": 7.6719576719576725,
+        "meets_coverage_threshold": true,
+        "source": "calc_results.json（Python 计算）"
+      }
+    },
+    {
+      "step": "analyze",
+      "at": "2026-12-19T20:17:52",
+      "round": null
+    },
+    {
+      "step": "check",
+      "at": "2026-12-19T20:19:41",
+      "round": null
+    },
+    {
+      "step": "write",
+      "at": "2026-12-19T20:21:57",
+      "round": null
+    },
+    {
+      "step": "write_r1",
+      "at": "2026-12-19T20:21:57"
+    },
+    {
+      "step": "review",
+      "at": "2026-12-19T20:22:24",
+      "round": 1
+    },
+    {
+      "step": "review_r1",
+      "at": "2026-12-19T20:22:24"
+    },
+    {
+      "step": "write_r1",
+      "at": "2026-12-20T00:35:23"
+    },
+    {
+      "step": "review_r1",
+      "at": "2026-12-20T00:35:23"
+    }
+  ],
+  "calc_sha256": "23a6ac17262b5f917e654f345fd74e48a854f842c73a1fd6862feb642c2aa2eb"
+}

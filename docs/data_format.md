@@ -1,87 +1,96 @@
-# 输入数据格式说明（data/）
+# 输入数据格式说明（照模板填数即可）
 
-所有金额单位为**万元**；比例/利率按**百分数**输入（如 4.2 表示 4.2%，计算时除以 100）；年份必须为覆盖最近三年的 3 个连续整数年份。所有数据须先通过 `src/validator.py` 校验，再交给 `src/finance_calc.py` 计算。
+本文件面向**零编程基础**的使用者：不需要会写代码，只要用记事本/文本编辑器
+照葫芦画瓢地改数字即可。系统全部输入只有两个 JSON 文件：一个"企业文件" +
+一个"债券文件"。
 
-## 一、企业财务数据：`data/companies/<企业>.json`
+## 0. 编辑注意事项（先读这个）
+
+1. 用**文本编辑器**（Windows 记事本、macOS 文本编辑、VS Code 均可）打开 JSON 文件，
+   不要用 Word（会带入隐藏格式）。
+2. JSON 格式铁律：**英文标点**——引号 `"`、冒号 `:`、逗号 `,`；数字不要加千分位逗号
+   （写 `150000`，不要写 `150,000`）；最后一行后面**不要**多写逗号。
+3. 改完保存后，运行 `python3 src/runner.py` 时第一步会自动校验：
+   缺字段、非法数值、三年不连续、资产≠负债+净资产等都会用中文报错并指出位置。
+
+## 1. 企业文件：`data/companies/<企业名>.json`
+
+复制现有模板（如 `huaming_steel.json`）改名后改数字即可。完整字段说明：
+
+### 1.1 基本信息
+
+| 字段 | 填什么 | 例子 |
+|---|---|---|
+| `company_name` | 企业全称 | `"某某制造有限公司【虚构模拟】"` |
+| `data_note` | 数据说明（真实业务填"真实数据"，测试填"虚构模拟"） | 照抄模板 |
+| `currency_unit` | 金额单位（固定） | `"万元"` |
+| `distributable_profit_basis` | 可分配利润口径说明 | 照抄模板 |
+| `company_nature` | 企业性质（有限公司/股份公司、上市与否等） | `"有限责任公司（非上市）"` |
+
+### 1.2 监管证明信息（三项，逐项照填）
+
+| 字段 | 子字段 | 填什么 |
+|---|---|---|
+| `org_status`（组织机构） | `description` | 一句话陈述治理运行情况 |
+| | `evidence_provided` | 有证明填 `true`，没有填 `false` |
+| | `evidence_note` | 证明材料名称（如"公司章程、三会决议"） |
+| `existing_defaults`（存续违约） | `status` | 无违约 `"none"`；有且仍在继续 `"continuing"`；无法核实 `"unknown"` |
+| | `description` / `evidence_provided` / `evidence_note` | 同上 |
+| `historical_proceeds_changes`（历史募资用途变更） | `has_changes` | 无 `false`；有 `true`；无法核实 `"unknown"` |
+| | `description` / `evidence_provided` / `evidence_note` | 同上 |
+
+> 纪律：**证明材料缺失就老实填 `false` / `"unknown"`**。系统会把对应核查项标为
+> "待核实（unknown）"，绝不会当作通过——这是设计要求，不是报错。
+
+### 1.3 三年财务数据 `financials`（最重要）
+
+- 固定填**最近三年**、每年一条、`year` 连续不重复（如 2023、2024、2025）。
+- **金额单位一律为万元**；比率类字段不用填（系统自动算）。
+- `net_profit`（净利润）与 `distributable_profit`（可分配利润）是**两个独立字段**，
+  不能互相替代；两者都可以为负（亏损就填负数）。
+- `operating_cash_flow`（经营活动现金流量净额）**允许为负**。
+- 每条含 12 个科目：
+
+| 科目 | 含义 | 可否为负 |
+|---|---|---|
+| `year` | 年份（整数） | — |
+| `total_assets` | 资产总额 | 否 |
+| `total_liabilities` | 负债总额 | 否 |
+| `net_assets` | 所有者权益（净资产） | 可以（资不抵债时） |
+| `current_assets` / `current_liabilities` | 流动资产 / 流动负债 | 否 |
+| `inventory` | 存货 | 否 |
+| `operating_revenue` | 营业收入 | 否（为 0 时比率自动标"不适用"） |
+| `operating_cost` | 营业成本 | 否 |
+| `net_profit` | 净利润 | **可以** |
+| `distributable_profit` | 可分配利润 | **可以** |
+| `operating_cash_flow` | 经营活动现金流量净额 | **可以** |
+
+勾稽校验：系统逐年检查 `资产总额 − 负债总额 − 净资产 ≈ 0`（容差 0.01 万元），
+不满足会报错并指明年份。
+
+### 1.4 填数示例（一年）
 
 ```json
-{
-  "company_name": "企业全称【必须标注虚构模拟，不指向真实主体】",
-  "data_note": "数据来源与虚构声明",
-  "currency_unit": "万元",
-  "distributable_profit_basis": "可分配利润口径说明（必填，如合并报表口径）",
-  "company_nature": "企业性质（组织形式、上市状态、所有制）",
-  "org_status":              { "description": "组织机构运行情况陈述", "evidence_provided": true/false, "evidence_note": "证明情况说明" },
-  "existing_defaults":       { "status": "none/unknown", "description": "存续债务违约情况陈述", "evidence_provided": true/false, "evidence_note": "..." },
-  "historical_proceeds_changes": { "has_changes": false/true/"unknown", "description": "历史募集资金用途变更情况", "evidence_provided": true/false, "evidence_note": "..." },
-  "financials": [
-    { "year": 2023,
-      "total_assets": 0, "total_liabilities": 0, "net_assets": 0,
-      "current_assets": 0, "current_liabilities": 0, "inventory": 0,
-      "operating_revenue": 0, "operating_cost": 0,
-      "net_profit": 0, "distributable_profit": 0, "operating_cash_flow": 0 },
-    { "year": 2024, "...": "..." },
-    { "year": 2025, "...": "..." }
-  ]
-}
+{"year": 2025, "total_assets": 1020000, "total_liabilities": 530400, "net_assets": 489600,
+ "current_assets": 510000, "current_liabilities": 330000, "inventory": 200000,
+ "operating_revenue": 860000, "operating_cost": 705600,
+ "net_profit": 62000, "distributable_profit": 56000, "operating_cash_flow": 98000}
 ```
 
-### 必填财务科目与符号规则（validator.SUBJECTS）
+## 2. 债券文件：`data/bonds/<债券名>.json`
 
-| 字段 | 含义 | 符号规则 |
+| 字段 | 填什么 | 注意 |
 |---|---|---|
-| total_assets | 资产总额 | 必须 > 0 |
-| total_liabilities | 负债总额 | 必须 ≥ 0 |
-| net_assets | 所有者权益（净资产） | 允许为负（资不抵债是有效风险信号） |
-| current_assets | 流动资产 | 必须 > 0 |
-| current_liabilities | 流动负债 | 必须 ≥ 0（为 0 时比率类指标输出"不适用"） |
-| inventory | 存货 | 必须 ≥ 0，且 ≤ 流动资产 |
-| operating_revenue | 营业收入 | 必须 > 0 |
-| operating_cost | 营业成本 | 必须 ≥ 0 |
-| net_profit | 净利润 | **允许为负**；与可分配利润相互独立，不得替代 |
-| distributable_profit | 可分配利润 | **允许为负**；独立必填字段，须填写口径说明 |
-| operating_cash_flow | 经营活动现金流量净额 | **允许为负** |
+| `bond_name` | 债券全称 | 标明"面向专业投资者公开发行公司债券" |
+| `data_note` | 说明文字 | 照抄模板 |
+| `face_value_total` | 发行总额（面值），**万元** | 如 15 亿元填 `150000` |
+| `coupon_rate_percent` | 票面利率，**百分数** | 4.2% 填 `4.2`（系统计算时自动 ÷100） |
+| `term_years` | 期限（年，整数） | 如 `5` |
+| `use_of_proceeds` | 募集资金用途 | 如"偿还银行借款及补充流动资金"；**含"弥补亏损"会被判不满足发行条件**（证券法第十五条第二款） |
 
-### 校验规则摘要
+## 3. 输入底稿与单位口径（核对用）
 
-1. `financials` 必须恰好 3 条；年份不得重复、必须连续（如 2023/2024/2025）；`year` 必须是整数。
-2. 所有金额必须为数字（字符串、布尔值报错）；金额单位为万元。
-3. 勾稽关系：资产总额 = 负债总额 + 净资产（容差 0.01 万元）；流动资产 ≤ 资产总额；流动负债 ≤ 负债总额；存货 ≤ 流动资产。
-4. 错误按 `年份:科目` 定位，一次报告全部问题。
-
-## 二、拟发行债券参数：`data/bonds/<债券>.json`
-
-```json
-{
-  "bond_name": "债券全称【标注虚构模拟】",
-  "data_note": "虚构声明",
-  "face_value_total": 150000,
-  "coupon_rate_percent": 4.2,
-  "term_years": 5,
-  "use_of_proceeds": "募集资金用途（必填，供募集资金用途合规筛查）"
-}
-```
-
-| 字段 | 含义 | 规则 |
-|---|---|---|
-| face_value_total | 发行总额（面值），万元 | 数字，> 0 |
-| coupon_rate_percent | 票面利率（年），**百分数输入** | 数字，0 < r < 100；计算利息时除以 100 |
-| term_years | 期限 | 整数，1–50 |
-| use_of_proceeds | 募集资金用途 | 非空字符串 |
-
-## 三、监管证明资料的表达（供后续 Agent 核查）
-
-- `org_status` / `existing_defaults` / `historical_proceeds_changes` 三个对象的 `evidence_provided` 字段表达证明是否提供：
-  - `true`：Agent 可基于陈述+证明作出核查结论；
-  - `false`：**必须标记为 unknown/待核实**，且关键发行条件存在未知项时，不得判定"满足发行条件"（见 task.md 判定纪律）。
-- 财务科目缺失属于输入错误，validator 会直接拒绝；非财务监管证据缺失不影响 validator 通过，由核查环节按未知处理——两者性质不同，刻意区分。
-
-## 四、当前示例文件
-
-| 文件 | 案例 |
-|---|---|
-| data/companies/huaming_steel.json | 案例A：华明钢铁（财务良好，覆盖充足） |
-| data/companies/huaming_steel_missing_evidence.json | 案例A2：案例A的财务 + 监管证明资料缺失 |
-| data/companies/hongyuan_textile.json | 案例B：宏远纺织（杠杆上升、现金流恶化、覆盖不足） |
-| data/bonds/huaming_bond.json | 案例A/A2 拟发行债券 |
-| data/bonds/hongyuan_bond.json | 案例B 拟发行债券 |
+- 全部金额：**万元**；比例/利率：**%**（百分数输入，计算时 ÷100）；比率/倍数：**倍**。
+- 计算过程保留完整精度，展示结果保留两位小数；底稿 `working_paper.csv` 含
+  原始输入、公式、代入值、结果、年份、单位，便于人工复核。
+- 增长率保护：上年为 0 或扭亏为盈时，系统输出"不适用"并说明，不会给出误导性百分比。
