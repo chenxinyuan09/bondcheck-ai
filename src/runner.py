@@ -122,6 +122,7 @@ class RunController:
             "company_path": str(company_path),
             "bond_path": str(bond_path),
             "input_hashes": {},
+            "artifact_hashes": {},
             "kb": None,
             "steps": {},
             "round": 1,
@@ -190,6 +191,12 @@ class RunController:
         if calc_json.exists() and self._step_done("calc") and self.state.get("calc_sha256"):
             if sha256_file(calc_json) != self.state["calc_sha256"]:
                 problems.append("calc_results.json 被修改（计算产物必须不可篡改）")
+        for path_str, expected in self.state.get("artifact_hashes", {}).items():
+            p = Path(path_str)
+            if not p.exists():
+                problems.append(f"产物丢失：{path_str}")
+            elif sha256_file(p) != expected:
+                problems.append(f"产物被修改：{path_str}（已完成的 Agent 产物必须不可篡改）")
         return problems
 
     def _lock_inputs(self):
@@ -197,6 +204,7 @@ class RunController:
                    self.run_dir / "calc"]
         if self.state.get("kb"):
             targets.append(Path(self.state["kb"]["path"]))
+        targets += [Path(p) for p in self.state.get("artifact_hashes", {})]
         for t in targets:
             if t.is_file():
                 os.chmod(t, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
@@ -210,6 +218,7 @@ class RunController:
                    self.run_dir / "calc"]
         if self.state.get("kb"):
             targets.append(Path(self.state["kb"]["path"]))
+        targets += [Path(p) for p in self.state.get("artifact_hashes", {})]
         for t in targets:
             if t.is_file():
                 os.chmod(t, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
@@ -262,13 +271,19 @@ class RunController:
         return prompt
 
     def step_agent(self, step):
-        problems = self.verify_integrity()
-        if problems:
-            raise StepFailed("完整性校验失败：\n" + "\n".join(problems))
         artifact_map = {"analyze": [ARTIFACTS["analyze"]],
                         "check": [ARTIFACTS["check_md"], ARTIFACTS["check_json"]],
                         "write": [ARTIFACTS["write"]],
                         "review": [f"review/04_review_round{self.state['round']}.md"]}
+        # 本步即将（重新）生成自己的产物：先移除本步产物的旧哈希登记，
+        # 使下面的完整性校验只针对输入/知识库/计算产物/其他步骤的产物——
+        # 返工重写（write 第2、3轮）覆盖自己产物属正常，覆盖成功后再重新登记哈希；
+        # 而其他步骤已完成的产物（如 write 后的报告对 review 而言）仍被严格校验。
+        for p in artifact_map[step] + [f"evidence/{step}.json"]:
+            self.state.get("artifact_hashes", {}).pop(str(self.run_dir / p), None)
+        problems = self.verify_integrity()
+        if problems:
+            raise StepFailed("完整性校验失败：\n" + "\n".join(problems))
         prompt = self._build_prompt(step)
         last = None
         for attempt in range(RETRY_LIMIT + 1):
@@ -309,6 +324,14 @@ class RunController:
             raise StepFailed(
                 f"步骤 {step} 产物校验失败：\n" + "\n".join(structure_errors + problems) +
                 "\n（原始调用已成功，请检查产物后重跑本步骤）")
+        # 产物结构校验通过后立即登记哈希：后续步骤运行期间这些产物只读且可校验，
+        # 防止任何后续 Agent（尤其审核员）用 Write 覆盖已完成的产物（禁用 Edit ≠ 禁 Write）。
+        hashes = self.state.setdefault("artifact_hashes", {})
+        for p in artifact_map[step]:
+            fp = self.run_dir / p
+            hashes[str(fp)] = sha256_file(fp)
+        ev_fp = self.run_dir / "evidence" / f"{step}.json"
+        hashes[str(ev_fp)] = sha256_file(ev_fp)
         self._mark_done(step, round=self.state["round"] if step == "review" else None)
         self.log("step_done", step=step, round=self.state["round"])
 

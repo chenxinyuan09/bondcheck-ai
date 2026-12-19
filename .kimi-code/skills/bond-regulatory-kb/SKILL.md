@@ -9,9 +9,11 @@ whenToUse: 需要依据或核对 knowledge/regulations.json 及 checks 产物中
 
 ## 文件与结构
 
-- `knowledge/regulations.json`：**客户项目运行期间只读**；含顶层 `version`、`updated_at` 与 `items[]`。
-- 每条 item 字段：`id`、`title`（法规名称）、`issuer`（发文机关）、`doc_no`（文号）、`article`（条款）、`summary`（原文要旨）、`threshold`（数值阈值，无则 null）、`official_url`（官方出处）、`verified_at`（核验日期）、`note`（适用说明）。
-- 变更记录见 `knowledge/CHANGELOG.md`；知识库更新必须走"提案→核验→回归→人工批准→版本+1"流程。
+- `knowledge/regulations.json`：**客户项目运行期间只读**；含顶层 `version`、`updated_at`、`scope`（业务范围）与 `items[]`。
+- 每条 item 字段：`id`（唯一编号）、`category`（法定发行条件/禁止情形/程序要求/申报材料要求/风险关注）、`statutory`（是否法定依据；风险关注类恒为 false，不得作为法定门槛）、`title`（法规名称）、`issuer`（发文机关）、`doc_no`（文号）、`article`（条款）、`quote`（官方文本关键原文）、`summary`（要旨）、`standard`（判断标准：pass/fail/unknown 各情形的界定）、`evidence_required`（所需证明材料清单）、`threshold`（数值阈值，无则 null）、`official_url`（官方来源链接，风险关注类为 null）、`verified_at`（官方渠道核验日期）、`note`（适用说明）。
+- **类别纪律**：`法定发行条件` 与 `禁止情形` 是硬性门槛；`程序要求`（如注册制申报程序）与 `申报材料要求`（如证券法第十六条文件清单）是程序/材料提示，标 unknown 不阻断初筛结论；`风险关注` 仅为财务风险分析依据。
+- **阈值纪律**：当前带数值阈值的法定条目仅有 SEC-15-2（覆盖倍数 ≥ 1.0，面向专业投资者；由 Python 计算，可分配利润不得以净利润替代）与 CB-222-16（1.5 倍，面向普通投资者的更高标准，非本项目门槛）。资产负债率、流动比率、现金流等无量化法定门槛，对应风险关注类条目 statutory=false。
+- 变更记录见 `knowledge/CHANGELOG.md`；知识库更新必须走"提案→官方核验→回归测试→人工批准→版本+1"流程。
 
 ## 判定纪律（红线）
 

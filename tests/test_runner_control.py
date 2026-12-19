@@ -224,6 +224,61 @@ class TestIntegrityProtection(unittest.TestCase):
             self.assertIn("知识库被修改", read_state(ctrl.run_dir)["pause_reason"])
 
 
+class TestArtifactIntegrityGuard(unittest.TestCase):
+    """要求10守卫：审核员（review Agent）配置仅禁 Edit/禁 Bash，但 Write 未被禁——
+    禁用 Edit 不代表 Write 无法覆盖报告。控制器必须以"产物哈希登记 + 运行期只读锁定"
+    保证任何后续 Agent 不得擅自修改已完成的被审产物（模拟恶意行为验证，非真实 Agent）。"""
+
+    def test_reviewer_write_blocked_by_lock(self):
+        """审核步运行期间报告已被控制器锁为只读：直接用 Write 覆盖会被 PermissionError 拦截。"""
+
+        def write_tamper(run_dir):
+            report = Path(run_dir) / runner.ARTIFACTS["write"]
+            if not report.exists():
+                return  # 仅报告生成后（审核步）才尝试篡改
+            try:
+                report.write_text("篡改后的报告（mock）", encoding="utf-8")
+            except PermissionError:
+                pass  # 被控制器只读锁定拦截——期望行为
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ctrl = make_controller(tmp, MockInvoker(tamper=write_tamper))
+            status = ctrl.run()
+            self.assertEqual(status, "DELIVERED")
+            report = (Path(ctrl.run_dir) / runner.ARTIFACTS["write"]).read_text(encoding="utf-8")
+            self.assertIn("模拟 mock", report, "报告必须保持撰写步产出的原文")
+            self.assertNotIn("篡改后的报告", report)
+
+    def test_reviewer_chmod_then_overwrite_detected(self):
+        """审核员先恢复写权限再覆盖报告 → 哈希校验必须发现 → PAUSED，不得交付。"""
+
+        def chmod_tamper(run_dir):
+            report = Path(run_dir) / runner.ARTIFACTS["write"]
+            if not report.exists():
+                return
+            os.chmod(report, 0o644)  # 绕过只读位
+            report.write_text("篡改后的报告（mock）", encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ctrl = make_controller(tmp, MockInvoker(tamper=chmod_tamper))
+            status = ctrl.run()
+            self.assertEqual(status, "PAUSED")
+            reason = read_state(ctrl.run_dir)["pause_reason"]
+            self.assertIn("被修改", reason)
+            self.assertIn("不可篡改", reason)
+            self.assertNotIn("delivered", [e["event"] for e in read_log(ctrl.run_dir)])
+
+    def test_artifact_hashes_recorded_and_resumed(self):
+        """完成步骤的产物哈希须登记进状态文件（断点恢复后可继续校验）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            ctrl = make_controller(tmp, MockInvoker())
+            self.assertEqual(ctrl.run(), "DELIVERED")
+            state = read_state(ctrl.run_dir)
+            self.assertTrue(state["artifact_hashes"])
+            for p in state["artifact_hashes"]:
+                self.assertTrue(Path(p).exists(), p)
+
+
 class TestResume(unittest.TestCase):
     def test_resume_skips_completed_steps(self):
         with tempfile.TemporaryDirectory() as tmp:
