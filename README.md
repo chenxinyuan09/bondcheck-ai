@@ -37,7 +37,8 @@ python3 src/runner.py                     # 启动评估流程（交互式中文
 - [x] 项目骨架初始化
 - [x] 阶段1：财务计算与输入校验（finance_calc.py / validator.py，53 项单元测试全过，见 docs/phase1_record.md）
 - [x] 阶段2：模拟企业数据（案例A 达标 / A2 证明缺失 / B 风险案例，手工复核一致，见 docs/phase2_record.md 与 docs/case_design.md）
-- [ ] 阶段3+：运行控制器、四 Agent 定义、监管知识库、端到端测试（见 task.md 分阶段计划）
+- [x] 阶段3：运行控制器（runner.py 状态机/CLI 调用/审批/断点恢复 + 证据校验 + 脱敏扫描，80 项测试全过，见 docs/phase3_record.md；控制器测试用 mock 调用器，非真实端到端 AI 运行）
+- [ ] 阶段4+：四 Agent 定义、监管知识库、工作流程图、端到端真实运行（见 task.md 分阶段计划）
 
 ## 公开仓库纪律
 
