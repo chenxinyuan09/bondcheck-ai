@@ -246,33 +246,20 @@ class RunController:
         }, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def _build_prompt(self, step):
-        base = {
-            "analyze": (f"你是财务分析员。读取 {self.state['company_path']} 与 {self.run_dir}/calc/calc_results.json"
-                        f"（计算底稿），解读指标与趋势、识别财务风险，写入 {self.run_dir}/ARTIFACT。"
-                        f" 禁止手算或修改任何数字，数字只能引用底稿。必备章节："
-                        + "、".join(ec.REQUIRED_SECTIONS["analyze"])),
-            "check": (f"你是监管研究员。读取 {self.state['company_path']}、{self.run_dir}/calc/calc_results.json"
-                      f" 与 knowledge/regulations.json（只读），逐项核查面向专业投资者公开发行公司债券的发行条件，"
-                      f" 输出 {self.run_dir}/checks/02_regulatory_checklist.md（含法规名称、条款、依据）与 "
-                      f"{self.run_dir}/checks/02_checks.json（items 数组，每项含 id/item/result(pass|fail|unknown)/basis）。"
-                      f" 无法核实的必须标 unknown 并写明待核实事项，不得用一般财务指标代替法律判断。"),
-            "write": (f"你是报告撰写员。读取 {self.run_dir}/calc/working_paper.csv、{self.run_dir}/analysis、"
-                      f"{self.run_dir}/checks，撰写发债可行性初步筛查意见（非法律意见）到 {self.run_dir}/ARTIFACT。"
-                      f" 报告必须逐字引用底稿展示值（一年利息、平均可分配利润、覆盖倍数，两位小数）。"
-                      f" 必备章节：" + "、".join(ec.REQUIRED_SECTIONS["write"])),
-            "review": (f"你是独立审核员。核对 {self.run_dir}/report/03_draft_report.md 的每个数字是否与"
-                       f" {self.run_dir}/calc/calc_results.json 一致、每个法规结论是否与 checks 一致，"
-                       f" 结果写入 {self.run_dir}/REVIEW_ARTIFACT，首行必须是 VERDICT: PASS 或 VERDICT: REVISE，"
-                       f" 返工时必须列出编号问题清单。"),
-        }
-        prompt = base[step]
+        """从 prompts/ 模板加载任务提示词，替换占位变量；返工轮次附加修订指令。"""
+        templates = {"analyze": "step1_analyze.md", "check": "step2_check.md",
+                     "write": "step3_write.md", "review": "step4_review.md"}
+        text = (PROJECT_ROOT / "prompts" / templates[step]).read_text(encoding="utf-8").strip()
+        prompt = text.format(
+            company_path=self.state["company_path"],
+            run_dir=self.run_dir,
+            round=self.state["round"],
+            sections_analyze="、".join(ec.REQUIRED_SECTIONS["analyze"]),
+            sections_write="、".join(ec.REQUIRED_SECTIONS["write"]),
+        )
         if step == "write" and self.state["round"] > 1:
             prompt += f" 这是第 {self.state['round']} 轮修订，请逐条处理 {self.run_dir}/review/04_review_round{self.state['round']-1}.md 中的问题。"
-        if step == "review":
-            return prompt.replace("REVIEW_ARTIFACT", f"review/04_review_round{self.state['round']}.md")
-        if step == "check":
-            return prompt  # check 提示词中的路径已显式给出
-        return prompt.replace("ARTIFACT", ARTIFACTS[step])
+        return prompt
 
     def step_agent(self, step):
         problems = self.verify_integrity()
