@@ -279,6 +279,52 @@ class TestArtifactIntegrityGuard(unittest.TestCase):
                 self.assertTrue(Path(p).exists(), p)
 
 
+class TestFinalStatusGateSummary(unittest.TestCase):
+    """终态文件中的综合发行条件判断（法定门槛类 fail/unknown 汇总，与质量审核分列）。"""
+
+    def _regenerate(self, tmp, checks_items):
+        ctrl = make_controller(tmp, MockInvoker())
+        self.assertEqual(ctrl.run(), "DELIVERED")
+        (Path(ctrl.run_dir) / "checks" / "02_checks.json").write_text(json.dumps(
+            {"items": checks_items}, ensure_ascii=False), encoding="utf-8")
+        c2 = RunController(ctrl.run_dir, invoker=MockInvoker(), prompter=lambda m: True)
+        c2._write_final_status("DELIVERED（测试重生成）")
+        return (Path(ctrl.run_dir) / "FINAL_STATUS.md").read_text(encoding="utf-8")
+
+    def test_all_pass_shows_pass(self):
+        final = self._regenerate(tempfile.mkdtemp(), [
+            {"id": "SEC-15-1", "item": "组织机构", "result": "pass", "basis": "x"},
+            {"id": "SEC-15-2", "item": "覆盖倍数", "result": "pass", "basis": "x"},
+            {"id": "SEC-17-1", "item": "违约", "result": "pass", "basis": "x"}])
+        self.assertIn("综合发行条件判断", final)
+        self.assertIn("通过（以知识库当前版本覆盖范围为限）", final)
+
+    def test_unknown_shows_pending_not_met(self):
+        final = self._regenerate(tempfile.mkdtemp(), [
+            {"id": "SEC-15-1", "item": "组织机构", "result": "unknown", "basis": "证明缺失"},
+            {"id": "SEC-15-2", "item": "覆盖倍数", "result": "pass", "basis": "x"},
+            {"id": "SEC-17-1", "item": "违约", "result": "unknown", "basis": "无法核实"}])
+        self.assertIn("待核实（法定门槛 unknown 2 项", final)
+        self.assertIn("不得表述为满足发行条件", final)
+        self.assertNotIn("通过（以知识库当前版本覆盖范围为限）", final)
+
+    def test_fail_shows_failed_screen(self):
+        final = self._regenerate(tempfile.mkdtemp(), [
+            {"id": "SEC-15-1", "item": "组织机构", "result": "pass", "basis": "x"},
+            {"id": "SEC-15-2", "item": "覆盖倍数", "result": "fail", "basis": "0.45<1.0"},
+            {"id": "SEC-17-1", "item": "违约", "result": "pass", "basis": "x"}])
+        self.assertIn("未通过初筛（法定门槛 fail 1 项", final)
+
+    def test_mock_only_run_shows_pass_line_but_zero_gate(self):
+        """mock 产物的虚构 id 不计入法定门槛（防御误读）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            ctrl = make_controller(tmp, MockInvoker())
+            self.assertEqual(ctrl.run(), "DELIVERED")
+            final = (Path(ctrl.run_dir) / "FINAL_STATUS.md").read_text(encoding="utf-8")
+            self.assertIn("通过（以知识库当前版本覆盖范围为限）", final)
+            self.assertIn("综合发行条件判断", final)
+
+
 class TestResume(unittest.TestCase):
     def test_resume_skips_completed_steps(self):
         with tempfile.TemporaryDirectory() as tmp:

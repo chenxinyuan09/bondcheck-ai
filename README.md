@@ -2,99 +2,170 @@
 
 > "AI Coding in Finance" 课程期末个人作业项目
 
-## 项目简介
+**重要声明**：本系统输出为**发债可行性初步筛查意见**，不构成法律意见、投资建议或对发行条件最终完备性的确认；所有数值仅由 Python 计算，Agent 只做解读。
 
-BondCheck AI 面向券商债券承销部门与企业融资部门，根据企业最近三年财务数据和拟发行债券参数，分析企业财务状况、核查发行条件、识别风险，并生成**发债可行性初步筛查意见**。
+## 学生信息（公开仓库仅保留占位符，提交前本地填写）
 
-- **业务范围**：仅覆盖中国境内一般工商企业、面向专业投资者、公开发行普通公司债券。
-- **技术方案**：Python 3 标准库（零第三方依赖）+ 四个真实运行的 Kimi Code Agent（财务分析员 / 监管研究员 / 报告撰写员 / 独立审核员）。
-- **重要声明**：系统输出为初步筛查意见，不构成法律意见或投资建议；所有数值仅由 Python 计算，Agent 只做解读。
-
-## 学生信息（公开仓库仅填写必要信息）
-
-- 姓名 / 学号：【提交前填写】
+- 姓名 / 学号：【提交前填写，勿提交真实信息至公开仓库】
 - 课程：AI Coding in Finance（期末个人作业）
 - GitHub 仓库：【提交前填写】
 
-## 依赖与运行环境
+## 1. 项目背景与业务目标
 
-- Python 3.8+（仅标准库，无需 `pip install` 任何东西）
-- Kimi Code CLI（本机已登录，调用消耗本机会员额度，不使用任何额外付费 API）
+券商债券承销部门与企业融资部门在立项初期需要快速回答一个问题：**这家企业现在发债，初步看行不行？**
 
-## 快速开始
+BondCheck AI 根据企业**最近三年财务数据**与**拟发行债券参数**，自动完成：财务状况分析 → 发行条件逐项核查 → 风险识别 → 初步筛查报告生成，全过程由**四个真实运行的 Kimi Code Agent** 在 Python 运行控制器指挥下协作完成，并经过独立质量审核与两道人工审批。
 
-```bash
-python3 -m unittest discover tests -v     # 运行单元/控制测试（不消耗会员额度）
-python3 src/runner.py                     # 启动评估流程（交互式中文菜单）
-python3 scripts/run_case_a.py             # 案例A（华明钢铁）端到端真实运行（消耗会员额度）
+## 2. 适用范围与边界
+
+- **仅限**：中国境内**一般工商企业**、**面向专业投资者**、**公开发行普通公司债券**。
+- **不含**：ABS、可转债/可交换债、非公开发行公司债券；不含城投及房地产专项规则。
+- 覆盖倍数门槛为 1.0 倍（《证券法》第十五条"足以支付"）；《公司债券发行与交易管理办法》（证监会令第222号）第十六条的 1.5 倍为面向普通投资者的更高标准，不在本项目范围。
+- 法规时效以知识库核验日期（2026-12-19）为限，更新须走审批流程（见 `knowledge/sources.md`）。
+
+## 3. 系统架构
+
+```
+data/（JSON输入）                人工审批（2道闸门）
+     │                                │
+     ▼                                ▼
+┌──────────────────────────────────────────────────────┐
+│  src/runner.py 运行控制器（状态机/断点恢复/完整性保护） │
+│   calc: validator+finance_calc.py（唯一计算来源）       │
+│   → analyze  →  check  →  write  →  review ↺≤3轮      │
+│     Agent①      Agent②     Agent③     Agent④         │
+└──────────────────────────────────────────────────────┘
+     │知识库 knowledge/（运行期只读，2026-12-19官方核验）
+     ▼
+质控层：evidence_check（结构/数字核对）→ 闸门2 → sensitive_scan 脱敏 → DELIVERED
 ```
 
-系统要求：Python 3.8+（纯标准库，无需 `pip install`）、本机已登录的 Kimi Code CLI。
+- **控制层** `src/runner.py`：状态机、subprocess 真实调用 CLI（`kimi -p --agent=<名>`，仅本机会员额度，无付费 API）、两道人工作业审批、最多三轮审核返工、FAILED/PAUSED 终态、断点恢复。
+- **计算层** `src/finance_calc.py` + `src/validator.py`：财务指标、债券利息、覆盖倍数（全精度计算、展示两位小数、增长率保护）；输入校验（科目符号/年份连续/勾稽容差 0.01 万元）。
+- **知识库层** `knowledge/regulations.json` v1.0.0：《证券法》（2019修订）+《公司债券发行与交易管理办法》（证监会令第222号），15 条含类别/阈值/原文/出处/核验日期。
+- **Agent 层**：四个 `.kimi-code/agents/` 真实 Kimi Code Agent（下表）。
+- **质控层**：`src/evidence_check.py`（必备章节/VERDICT 解析/报告数字引用核对）、`src/sensitive_scan.py`（交付前脱敏）。
 
-## 项目目录说明
+## 4. 四个 Agent 职责（详见 AGENTS.md 契约）
+
+| Agent | 步骤 | 职责 | 输入 → 输出 | 工具 |
+|---|---|---|---|---|
+| 财务分析员 `bond-financial-analyst` | analyze | 解读底稿，分析财务状况与风险（不得手算数字） | 企业数据+calc 底稿 → `analysis/01_financial_analysis.md` | Read/Grep/Glob/Write |
+| 监管研究员 `bond-regulatory-researcher` | check | 依据知识库逐项 pass/fail/unknown（unknown≠通过） | 证据字段+知识库 → `checks/02_regulatory_checklist.md`+`02_checks.json` | 上述+WebSearch/FetchURL（仅核验证规） |
+| 报告撰写员 `bond-report-writer` | write（含返工） | 整合底稿/分析/清单，逐字引用展示值撰写报告 | 全部前序产物 → `report/03_draft_report.md` | Read/Grep/Glob/Write |
+| 独立审核员 `bond-independent-reviewer` | review | 质量关卡：数字/结论/结构/风险揭示核对，输出 VERDICT | 报告+全部底层文件（只读） → `review/04_review_roundN.md` | Read/Grep/Glob/Write |
+
+四 Agent 统一：`subagents: []`、无 Bash/Edit、产物中文 Markdown；运行期输入/知识库/已完成产物只读锁定 + SHA256 防篡改（阶段5加固，含审核员不得覆盖被审报告）。
+
+## 5. 项目级 Skills（真实可发现，Agent 实际加载）
+
+| Skill | 内容 | 使用方 |
+|---|---|---|
+| `bond-financial-calc` | 底稿口径/单位/展示值规则/增长率保护 | 分析员、撰写员、审核员 |
+| `bond-regulatory-kb` | 知识库版本与引用纪律、unknown 红线、阈值白名单 | 研究员、审核员 |
+
+证据：案例A原始 CLI 日志（stream-json tool_calls）显示四 Agent 共 6 次实际读取 SKILL.md（见 docs/phase7_record.md 第5节）。
+
+## 6. 工作流程
+
+详见 **[docs/workflow.md](docs/workflow.md)**（Mermaid + ASCII，与 runner.py 逐节点一致）。简图：
+
+```
+闸门1(人工确认) → calc(Python) → Agent① → Agent② → Agent③ ⇄ Agent④(≤3轮)
+      ↓拒绝/CLI失败/产物缺失/完整性破坏=PAUSED；第3轮REVISE=FAILED(不得交付)
+PASS → Python重算比对 → 闸门2(人工批准) → 脱敏扫描 → DELIVERED
+每步完成即写 state.json，中断后重跑自动断点续跑（已完成 Agent 不重复调用）
+```
+
+## 7. 环境配置与运行命令
+
+要求：Python 3.8+（纯标准库，零依赖，无需 pip install）；本机已登录 Kimi Code CLI（调用消耗本机会员额度，不使用任何额外付费 API）。
+
+```bash
+# 1) 运行全部测试（不消耗额度）
+python3 -m unittest discover tests -v
+
+# 2) 通用案例真实运行（消耗额度；两道人工审批须在 gate_approval.txt 写 yes/no 后重跑续跑）
+python3 scripts/run_case.py huaming_steel.json huaming_bond.json                     # 案例A
+python3 scripts/run_case.py huaming_steel_missing_evidence.json huaming_bond.json   # 案例A2
+python3 scripts/run_case.py hongyuan_textile.json hongyuan_bond.json                # 案例B
+python3 scripts/run_case_a.py                                                       # 案例A专用驱动（等价）
+
+# 3) 交互式菜单（选择企业与债券，同样两道人工审批）
+python3 src/runner.py
+
+# 4) 审核员把关演示（T4：fixture 已明确标注注入错数，1 次真实审核员调用）
+python3 scripts/t4_reviewer_fixture.py
+
+# 5) 脱敏扫描自查
+python3 src/sensitive_scan.py .
+```
+
+## 8. 目录结构与输出文件
 
 ```
 bondcheck-ai/
-├── README.md / task.md / AGENTS.md   # 项目说明 / 开发计划 / 四 Agent 工作契约
-├── data/                             # 输入数据（全部为明确标注的虚构模拟数据）
-│   ├── companies/                    # 企业文件：三年财务 + 监管证明信息（JSON）
-│   └── bonds/                        # 债券文件：发行总额/票面利率/用途（JSON）
-├── knowledge/                        # 监管知识库（regulations.json 运行期只读）
-│   ├── sources.md                    #   官方出处与逐字核验记录
-│   └── CHANGELOG.md                  #   版本变更（更新须人工批准）
-├── src/                              # Python 源码（纯标准库）
-│   ├── validator.py                  #   输入校验（缺字段/负数科目/勾稽/年份连续）
-│   ├── finance_calc.py               #   财务指标、利息、覆盖倍数（唯一计算来源）
-│   ├── runner.py                     #   运行控制器：状态机/CLI调用/审批/断点恢复
-│   ├── evidence_check.py             #   产物结构校验、VERDICT 解析、数字引用核对
-│   └── sensitive_scan.py             #   交付前脱敏扫描
-├── .kimi-code/
-│   ├── agents/                       # 四个真实 Kimi Code Agent 定义
-│   └── skills/                       # 两个项目级 Skills（Agent 工作时实际加载）
-├── prompts/                          # 四个步骤的任务提示词模板（runner 加载）
-├── scripts/run_case_a.py             # 案例A端到端真实运行驱动（文件式双闸门人工审批）
-├── tests/                            # 单元/控制器/知识库测试（mock 与真实严格区分）
-├── docs/                             # 工作流程图、数据格式说明、各阶段真实记录
-└── outputs/<run_id>/                 # 每次运行的产物（logs_raw/ 不入库）
+├── task.md / AGENTS.md          # 开发计划 / 四 Agent 工作契约
+├── data/                        # 输入（全部为明确标注的虚构模拟数据）
+│   ├── companies/               # 企业文件：三年财务+三项监管证明信息
+│   └── bonds/                   # 债券文件：发行总额/票面利率/期限/用途
+├── knowledge/                   # 监管知识库 v1.0.0（运行期只读）
+│   ├── regulations.json / sources.md（官方核验记录）/ CHANGELOG.md
+├── src/                         # validator / finance_calc / runner / evidence_check / sensitive_scan
+├── .kimi-code/agents/ skills/   # 四 Agent 定义 / 两个项目级 Skills
+├── prompts/                     # 四步骤任务提示词模板
+├── scripts/                     # run_case_a.py / run_case.py / t4_reviewer_fixture.py
+├── tests/                       # 118 项单元/控制器/知识库/驱动测试（mock 与真实严格区分）
+├── docs/                        # workflow.md / data_format.md / phase1-8 记录 / regression/
+└── outputs/<run_id>/            # 每次运行产物（logs_raw/ 不入库）
 ```
 
-## 一次运行会产生什么（outputs/<run_id>/）
+单次运行产物：`calc/`（底稿 JSON+CSV）→ `analysis/` → `checks/` → `report/` → `review/` → `evidence/`（每步真实调用证据：session_id/耗时/退出码/校验结果）→ `FINAL_STATUS.md`（终态，三种判断分列）+ `state.json`/`run_log.jsonl`；原始 CLI 日志仅留本地 `logs_raw/`（.gitignore 排除）。
 
-| 路径 | 内容 | 能否提交 Git |
-|---|---|---|
-| `calc/calc_results.json`、`working_paper.csv` | Python 财务底稿：原始输入/公式/代入/结果/单位 | 可（脱敏扫描后） |
-| `analysis/01_financial_analysis.md` | Agent①财务分析员产物 | 可 |
-| `checks/02_regulatory_checklist.md`、`02_checks.json` | Agent②监管研究员逐项核查（pass/fail/unknown+依据） | 可 |
-| `report/03_draft_report.md` | Agent③报告撰写员的初步筛查意见 | 可 |
-| `review/04_review_round<N>.md` | Agent④独立审核员结论（首行 VERDICT: PASS/REVISE） | 可 |
-| `evidence/*.json` | 每步真实调用证据：session_id/耗时/退出码/校验结果 | 可 |
-| `state.json`、`run_log.jsonl`、`FINAL_STATUS.md` | 状态机快照、时间戳日志、终态（质量审核与发行初筛分列） | 可 |
-| `logs_raw/` | 原始 CLI 日志（可能含敏感内容） | **不可**（.gitignore 已排除） |
+## 9. 三个模拟案例结果对照（企业数据为虚构模拟；AI 调用/财务计算/审核/交付均为真实运行）
 
-## 详细文档
+| 案例 | 真实运行 | 覆盖倍数（Python） | 质量审核（审核员） | 综合发行条件判断（清单法定门槛） | 交付 |
+|---|---|---|---|---|---|
+| A 华明钢铁 | run-20261219-201709 | 7.67 倍 → 满足 | 第1轮 PASS | **通过**（0 fail / 0 unknown，以知识库覆盖为限；程序与材料 2 项 unknown 不阻断） | DELIVERED |
+| A2 华明·证明缺失 | run-20261220-005532 | 7.67 倍 → 满足 | 第1轮 PASS | **待核实**（法定门槛 5 项 unknown——关键条件未核实，不得表述为满足发行条件） | DELIVERED（含一次真实 CLI 失败与断点恢复） |
+| B 宏远纺织 | run-20261220-004402 | 0.45 倍 → 不满足 | 第1轮 PASS | **未通过初筛**（fail 1：覆盖倍数；unknown 4） | DELIVERED |
 
-- 工作流程图（与 runner.py 逐节点一致）：[docs/workflow.md](docs/workflow.md)
-- 输入数据照模板填数说明：[docs/data_format.md](docs/data_format.md)
-- 各阶段真实开发测试记录：`docs/phase*_record.md`；CLI 能力验证：[docs/cli_verification.md](docs/cli_verification.md)
-- 开发计划：[task.md](task.md)
+**三种判断严格区分**（要求3）：
+1. **质量审核**（审核员）：报告质量——数字是否引用底稿、结论是否如实、结构是否完整。风险案例 B 的报告如实揭示风险，质量 PASS 且照常交付；**质量 PASS ≠ 发行条件满足**。
+2. **财务指标判断**（Python）：覆盖倍数等仅回答"数值条件"，负债率/流动比率/现金流仅作风险分析（statutory=false），均不构成法定门槛。
+3. **综合发行条件判断**（监管清单）：法定发行条件+禁止情形逐项 pass/fail/unknown——**fail→未通过初筛；unknown→待核实（不得表述为满足）**；A2 的 FINAL_STATUS.md 明确显示"待核实（法定门槛 unknown 5 项）"。
+
+各案例证据：`outputs/<run_id>/`（evidence、run_log、FINAL_STATUS）+ 独立复核记录在 `docs/phase6_record.md`、`docs/phase7_record.md`。
+
+## 10. 测试与证据汇总（118 项全过；严格三分区，不夸大）
+
+| 分区 | 内容 | 数量 | 位置 |
+|---|---|---|---|
+| 单元测试 | 输入校验 33、财务计算 20、证据校验 11、脱敏扫描 5、知识库 13 | 82 | tests/ |
+| 控制器/驱动测试（**mock，明确标注**） | 状态机/返工上限/失败诚实/断点恢复/防篡改/闸门审批/断点匹配（企业+债券双键） | 26 | test_runner_control.py 18、test_run_driver.py 5、test_run_case_generic.py 3 |
+| Agent 配置接口测试 | 四 Agent 可发现/frontmatter/工具白名单 | 10 | test_agents_config.py |
+| **真实运行（真实 Agent 调用，session_id 留痕）** | 案例A 4 次、案例B 4 次、A2 4 次（含 2 次真实 CLI 失败与断点恢复）、T4 1 次 | 4 次交付 + 1 次把关演示 | outputs/ 各 run 目录 |
+| **故意注入错误的演示（明确标注）** | T4 错数 fixture（7.67→12.00）→ 真实审核员 REVISE | 1 | outputs/t4_reviewer_fixture_20261220/、docs/regression/t4_reviewer_gate.md |
+| **mock 演示（明确标注）** | 返工上限/断点恢复语义 | 2 | docs/regression/rework_cap_mock_demo.txt |
+
+各阶段真实记录：`docs/phase1_record.md` ~ `docs/phase8_record.md`；演练归档：`docs/regression/`。
+
+## 11. 项目局限性（如实说明，不夸大能力）
+
+1. **法规时效性**：知识库核验于 2026-12-19；法规修订后须走"提案→官方核验→回归→人工批准→版本+1"流程，否则结论可能过时。
+2. **资料完整性依赖**：非财务监管证据（治理、违约、募资用途）以企业自报+证明字段为准；缺失时一律 unknown（A2 演示），系统不能替代审计报告、征信报告与律师核查。
+3. **AI 输出不确定性**：Agent 结论存在模型固有不稳定性（如案例B中研究员对募资用途采取更保守的 unknown 判定）；系统以 Python 数值判定+知识库纪律+独立审核+人工审批约束，但不能完全消除。
+4. **初步筛查意见**：报告不构成法律意见或投资建议；注册制程序、申报材料齐备性等属承销机构后续工作。
+5. **模拟数据**：全部企业与债券均为课程作业虚构模拟，不指向任何真实主体；真实业务使用前须以审计数据重跑并人工复核。
+
+## 12. 公开仓库纪律与验收
+
+- 不提交密钥/凭证/个人敏感信息；原始 CLI 日志仅存本地（.gitignore 排除 `outputs/**/logs_raw/`）；入库前经脱敏扫描（0 命中）。
+- 仅本地提交，**不自动 push**；学生姓名/学号保留占位符。
+- 逐项验收清单（对照 task.md）：**[docs/acceptance_checklist.md](docs/acceptance_checklist.md)**。
 
 ## 当前进度
 
-- [x] 开发计划获批并落盘（task.md）
-- [x] 阶段0：CLI 无头调用能力冒烟测试（docs/cli_verification.md）
-- [x] 项目骨架初始化
-- [x] 阶段1：财务计算与输入校验（finance_calc.py / validator.py，53 项单元测试全过，见 docs/phase1_record.md）
-- [x] 阶段2：模拟企业数据（案例A 达标 / A2 证明缺失 / B 风险案例，手工复核一致，见 docs/phase2_record.md 与 docs/case_design.md）
-- [x] 阶段3：运行控制器（runner.py 状态机/CLI 调用/审批/断点恢复 + 证据校验 + 脱敏扫描，80 项测试全过，见 docs/phase3_record.md；控制器测试用 mock 调用器，非真实端到端 AI 运行）
-- [x] 阶段4：四 Agent 定义（.kimi-code/agents/）+ 项目级 Skills×2 + AGENTS.md 契约 + prompts/ 模板（runner 改为模板加载，90 项测试全过；4/4 Agent 真实可发现，见 docs/phase4_record.md）
-- [x] 阶段5：监管知识库 v1.0.0（《证券法》+《公司债券发行与交易管理办法》222号令，2026-12-19 经官方渠道逐字核验，15 条含类别/阈值/出处纪律；审核员产物防篡改加固——产物哈希登记+运行期只读，106 项测试全过，见 docs/phase5_record.md、knowledge/sources.md）
-- [x] 阶段6：工作流程图与数据格式文档定稿（docs/workflow.md、docs/data_format.md）；案例A端到端真实运行 DELIVERED——四 Agent 各真实调用 1 次（session_id/耗时留痕 evidence/），第1轮审核 PASS，两道人工审批均由人实际确认，报告数字与 Python 底稿逐一核对一致，111 项测试全过（见 docs/phase6_record.md 与 outputs/run-20261219-201709/）
-- [x] 阶段7：案例B（0.45倍未通过初筛+质量PASS双判断实证，逾期已结清区别判定正确）与案例A2（7项unknown不出具满足结论；真实CLI失败断点恢复）各端到端真实运行 DELIVERED；T4真实审核员错数识别（fixture标注注入）、T6断点恢复、T10回归基线（重算逐字节一致）、T11脱敏演示、返工上限mock标注演示均归档 docs/regression/；Skills实际加载证据6次读取确认；113项测试全过（见 docs/phase7_record.md）
-- [ ] 阶段8+：README 定稿与使用说明（见 task.md 分阶段计划）
-
-## 公开仓库纪律
-
-- 不提交任何密钥、凭证或个人敏感信息；
-- 运行产生的原始日志仅存本地 `outputs/<run_id>/logs_raw/`（已被 .gitignore 排除），入库的是脱敏后的 `evidence/`；
-- 所有企业数据均为明确标注的虚构模拟数据；
-- 仅本地提交，不自动推送 GitHub。
+- [x] 阶段0–7：CLI 验证 / 骨架 / 财务计算与校验 / 模拟案例 / 运行控制器 / 四 Agent / 监管知识库 / 工作流与数据格式 / 案例A、B、A2 真实运行 / T4-T11 演练（见 docs/phase*_record.md）
+- [x] 阶段8：README 定稿、断点匹配缺陷修复（债券参数）、终态综合判断增强（docs/phase8_record.md）
+- [ ] 提交前：本地填写学生信息；按课程要求打包/推送（由本人决定，系统永不自动 push）

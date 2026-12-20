@@ -358,6 +358,27 @@ class RunController:
                 self.log("review_verdict", round=self.state["round"], verdict=verdict)
         return errors
 
+    def _gate_check_summary(self):
+        """汇总 checks/02_checks.json 中法定门槛类（法定发行条件+禁止情形）判定。
+
+        返回 {"fail": n, "unknown": n, "total": n}；知识库或清单缺失/损坏返回 None。
+        仅识别知识库中存在的条目 id（mock 产物中的虚构 id 不计入）。
+        """
+        kb_path = (self.state.get("kb") or {}).get("path")
+        checks_file = self.run_dir / "checks" / "02_checks.json"
+        if not kb_path or not checks_file.exists():
+            return None
+        try:
+            kb = json.loads(Path(kb_path).read_text(encoding="utf-8"))
+            cats = {it["id"]: it["category"] for it in kb.get("items", [])}
+            items = json.loads(checks_file.read_text(encoding="utf-8")).get("items", [])
+        except (json.JSONDecodeError, OSError):
+            return None
+        gate = [it for it in items if cats.get(it.get("id")) in ("法定发行条件", "禁止情形")]
+        return {"fail": sum(1 for it in gate if it.get("result") == "fail"),
+                "unknown": sum(1 for it in gate if it.get("result") == "unknown"),
+                "total": len(gate)}
+
     # ---------- 终态 ----------
     def _write_final_status(self, headline):
         screen = self.state.get("issuance_screen") or {}
@@ -370,6 +391,19 @@ class RunController:
             "- 发行条件初筛（Python 强制计算，与质量审核相互独立，不得混淆）：",
             f"  - 可分配利润覆盖倍数：{fc.fmt(screen.get('coverage_multiple'))} 倍（门槛≥1.0）→ "
             f"{'满足' if screen.get('meets_coverage_threshold') else '不满足'}（仅该数值条件；完整条件以核查清单为准）",
+        ]
+        chk = self._gate_check_summary()
+        if chk is not None:
+            if chk["fail"]:
+                gate_line = f"未通过初筛（法定门槛 fail {chk['fail']} 项 / unknown {chk['unknown']} 项）"
+            elif chk["unknown"]:
+                gate_line = (f"待核实（法定门槛 unknown {chk['unknown']} 项——关键发行条件未核实，"
+                             f"不得表述为满足发行条件）")
+            else:
+                gate_line = "通过（以知识库当前版本覆盖范围为限）"
+            lines.append("- 综合发行条件判断（监管核查清单法定门槛类，与上述数值初筛、质量审核三者分列）：")
+            lines.append(f"  - {gate_line}")
+        lines += [
             f"- 审核轮次上限：{MAX_REVIEW_ROUNDS}；本运行轮次记录：{self.state.get('round')}",
             f"- 生成时间：{now_iso()}",
         ]
