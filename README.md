@@ -8,7 +8,7 @@
 
 - 姓名 / 学号：【提交前填写，勿提交真实信息至公开仓库】
 - 课程：AI Coding in Finance（期末个人作业）
-- GitHub 仓库：【提交前填写】
+- GitHub 仓库：https://github.com/chenxinyuan09/bondcheck-ai
 
 ## 1. 项目背景与业务目标
 
@@ -169,7 +169,7 @@ bondcheck-ai/
 ## 12. 质量验收标准与人工保留的权限
 
 **质量验收标准**（交付须同时满足）：
-1. 独立审核员按第 1 轮出具 `VERDICT: PASS`（最多 3 轮，仍 REVISE 则 FAILED 拒交付）；
+1. 独立审核员在**最多 3 轮内**出具 `VERDICT: PASS`（第 3 轮仍 REVISE 则 FAILED 拒交付）；
 2. 报告中每个关键数字与 Python 底稿展示值一致（evidence_check 引用核对 + 审核员逐数字复核）；
 3. 监管核查逐项给出 pass/fail/unknown 且附法规依据与官方出处；**unknown 不得表述为通过**；
 4. 运行完整性校验 0 问题（输入/知识库/产物哈希一致，无篡改、无缺失）；
