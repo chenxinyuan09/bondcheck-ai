@@ -8,7 +8,7 @@
 
 | # | 要求 | 状态 | 文件 / 证据 |
 |---|---|---|---|
-| 1 | 四个真实运行 Kimi Code Agent（财务分析员/监管研究员/报告撰写员/独立审核员） | ✅ | `.kimi-code/agents/*.md`；真实调用 13 次（A/B/A2/T4），session_id 留痕 `outputs/*/evidence/` |
+| 1 | 四个真实运行 Kimi Code Agent（财务分析员/监管研究员/报告撰写员/独立审核员） | ✅ | `.kimi-code/agents/*.md`；正式交付 3 案例（A/B/A2）各 4 次、共 12 次成功调用，另有 A2 写步 2 次失败尝试与 T4 独立演示 1 次（共 13 次成功+2 次失败尝试），session_id 留痕 `outputs/*/evidence/` |
 | 2 | Agent 以项目级 `.kimi-code/agents/*.md` 配置，frontmatter 核验 | ✅ | `tests/test_agents_config.py` 10 项；阶段4发现性验证（4/4） |
 | 3 | 统一纪律：`subagents: []`、无 Bash、产物中文 | ✅ | AGENTS.md；四 Agent 产物均含生成声明 |
 | 4 | Python 计算财务指标/利息/覆盖倍数，Agent 不得手算 | ✅ | `src/finance_calc.py`；底稿 `outputs/*/calc/`；SKILL 纪律+审核员核对 |
