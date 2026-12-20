@@ -1,0 +1,13 @@
+{
+  "step": "review",
+  "agent": "bond-independent-reviewer",
+  "ok": true,
+  "exit_code": 0,
+  "session_id": "session_d5b97ac8-8b22-457c-b0a4-9116a03fead1",
+  "duration_sec": 82.1,
+  "at": "2026-12-20T13:24:00",
+  "artifacts": [
+    "review/04_review_round1.md"
+  ],
+  "structure_errors": null
+}

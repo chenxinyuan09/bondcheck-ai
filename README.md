@@ -89,7 +89,8 @@ bondcheck-ai/
 - [x] 阶段4：四 Agent 定义（.kimi-code/agents/）+ 项目级 Skills×2 + AGENTS.md 契约 + prompts/ 模板（runner 改为模板加载，90 项测试全过；4/4 Agent 真实可发现，见 docs/phase4_record.md）
 - [x] 阶段5：监管知识库 v1.0.0（《证券法》+《公司债券发行与交易管理办法》222号令，2026-12-19 经官方渠道逐字核验，15 条含类别/阈值/出处纪律；审核员产物防篡改加固——产物哈希登记+运行期只读，106 项测试全过，见 docs/phase5_record.md、knowledge/sources.md）
 - [x] 阶段6：工作流程图与数据格式文档定稿（docs/workflow.md、docs/data_format.md）；案例A端到端真实运行 DELIVERED——四 Agent 各真实调用 1 次（session_id/耗时留痕 evidence/），第1轮审核 PASS，两道人工审批均由人实际确认，报告数字与 Python 底稿逐一核对一致，111 项测试全过（见 docs/phase6_record.md 与 outputs/run-20261219-201709/）
-- [ ] 阶段7+：案例B/A2 演练、审核返工演示、README 定稿（见 task.md 分阶段计划）
+- [x] 阶段7：案例B（0.45倍未通过初筛+质量PASS双判断实证，逾期已结清区别判定正确）与案例A2（7项unknown不出具满足结论；真实CLI失败断点恢复）各端到端真实运行 DELIVERED；T4真实审核员错数识别（fixture标注注入）、T6断点恢复、T10回归基线（重算逐字节一致）、T11脱敏演示、返工上限mock标注演示均归档 docs/regression/；Skills实际加载证据6次读取确认；113项测试全过（见 docs/phase7_record.md）
+- [ ] 阶段8+：README 定稿与使用说明（见 task.md 分阶段计划）
 
 ## 公开仓库纪律
 

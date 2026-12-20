@@ -1,0 +1,461 @@
+{
+  "meta": {
+    "company": "宏远纺织股份有限公司【虚构模拟企业，不指向任何真实主体】",
+    "currency_unit": "万元",
+    "years": [
+      2023,
+      2024,
+      2025
+    ],
+    "distributable_profit_basis": "合并报表口径可供分配利润（模拟口径；实际项目应以审计报告及发行人律师复核口径为准）",
+    "generated_by": "finance_calc.py"
+  },
+  "bond": {
+    "bond_name": "宏远纺织股份有限公司2026年面向专业投资者公开发行公司债券（第一期）【虚构模拟债券】",
+    "face_value_total_wan": 60000,
+    "coupon_rate_percent": 5.5,
+    "term_years": 3,
+    "annual_interest_wan": 3300.0
+  },
+  "coverage": {
+    "item_labels": {
+      "avg_distributable_profit_wan": "最近三年平均可分配利润",
+      "annual_interest_wan": "债券一年利息",
+      "coverage_multiple": "可分配利润覆盖倍数"
+    },
+    "avg_distributable_profit_wan": 1500.0,
+    "annual_interest_wan": 3300.0,
+    "coverage_multiple": 0.45454545454545453,
+    "threshold": 1.0,
+    "meets_threshold": false,
+    "note": ""
+  },
+  "yearly": [
+    {
+      "year": 2023,
+      "raw_inputs": {
+        "total_assets": {
+          "label": "资产总额",
+          "value_wan": 380000
+        },
+        "total_liabilities": {
+          "label": "负债总额",
+          "value_wan": 228000
+        },
+        "net_assets": {
+          "label": "所有者权益（净资产）",
+          "value_wan": 152000
+        },
+        "current_assets": {
+          "label": "流动资产",
+          "value_wan": 190000
+        },
+        "current_liabilities": {
+          "label": "流动负债",
+          "value_wan": 140000
+        },
+        "inventory": {
+          "label": "存货",
+          "value_wan": 95000
+        },
+        "operating_revenue": {
+          "label": "营业收入",
+          "value_wan": 260000
+        },
+        "operating_cost": {
+          "label": "营业成本",
+          "value_wan": 221000
+        },
+        "net_profit": {
+          "label": "净利润",
+          "value_wan": 6000
+        },
+        "distributable_profit": {
+          "label": "可分配利润",
+          "value_wan": 5200
+        },
+        "operating_cash_flow": {
+          "label": "经营活动现金流量净额",
+          "value_wan": 18000
+        }
+      },
+      "indicators": [
+        {
+          "code": "current_ratio",
+          "label": "流动比率",
+          "formula": "流动资产/流动负债",
+          "substitution": "190000/140000",
+          "value": 1.3571428571428572,
+          "display": "1.36",
+          "unit": "倍",
+          "note": ""
+        },
+        {
+          "code": "quick_ratio",
+          "label": "速动比率",
+          "formula": "(流动资产-存货)/流动负债",
+          "substitution": "(190000-95000)/140000",
+          "value": 0.6785714285714286,
+          "display": "0.68",
+          "unit": "倍",
+          "note": ""
+        },
+        {
+          "code": "ocf_to_cl",
+          "label": "经营现金流动负债比",
+          "formula": "经营活动现金流量净额/流动负债",
+          "substitution": "18000/140000",
+          "value": 12.857142857142856,
+          "display": "12.86",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "debt_ratio",
+          "label": "资产负债率",
+          "formula": "负债总额/资产总额",
+          "substitution": "228000/380000",
+          "value": 60.0,
+          "display": "60.00",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "gross_margin",
+          "label": "毛利率",
+          "formula": "(营业收入-营业成本)/营业收入",
+          "substitution": "(260000-221000)/260000",
+          "value": 15.0,
+          "display": "15.00",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "net_margin",
+          "label": "净利率",
+          "formula": "净利润/营业收入",
+          "substitution": "6000/260000",
+          "value": 2.307692307692308,
+          "display": "2.31",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "roe",
+          "label": "净资产收益率(ROE)",
+          "formula": "净利润/净资产",
+          "substitution": "6000/152000",
+          "value": 3.9473684210526314,
+          "display": "3.95",
+          "unit": "%",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "raw_inputs": {
+        "total_assets": {
+          "label": "资产总额",
+          "value_wan": 400000
+        },
+        "total_liabilities": {
+          "label": "负债总额",
+          "value_wan": 252000
+        },
+        "net_assets": {
+          "label": "所有者权益（净资产）",
+          "value_wan": 148000
+        },
+        "current_assets": {
+          "label": "流动资产",
+          "value_wan": 195000
+        },
+        "current_liabilities": {
+          "label": "流动负债",
+          "value_wan": 155000
+        },
+        "inventory": {
+          "label": "存货",
+          "value_wan": 100000
+        },
+        "operating_revenue": {
+          "label": "营业收入",
+          "value_wan": 245000
+        },
+        "operating_cost": {
+          "label": "营业成本",
+          "value_wan": 214000
+        },
+        "net_profit": {
+          "label": "净利润",
+          "value_wan": 2500
+        },
+        "distributable_profit": {
+          "label": "可分配利润",
+          "value_wan": 1800
+        },
+        "operating_cash_flow": {
+          "label": "经营活动现金流量净额",
+          "value_wan": 6000
+        }
+      },
+      "indicators": [
+        {
+          "code": "current_ratio",
+          "label": "流动比率",
+          "formula": "流动资产/流动负债",
+          "substitution": "195000/155000",
+          "value": 1.2580645161290323,
+          "display": "1.26",
+          "unit": "倍",
+          "note": ""
+        },
+        {
+          "code": "quick_ratio",
+          "label": "速动比率",
+          "formula": "(流动资产-存货)/流动负债",
+          "substitution": "(195000-100000)/155000",
+          "value": 0.6129032258064516,
+          "display": "0.61",
+          "unit": "倍",
+          "note": ""
+        },
+        {
+          "code": "ocf_to_cl",
+          "label": "经营现金流动负债比",
+          "formula": "经营活动现金流量净额/流动负债",
+          "substitution": "6000/155000",
+          "value": 3.870967741935484,
+          "display": "3.87",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "debt_ratio",
+          "label": "资产负债率",
+          "formula": "负债总额/资产总额",
+          "substitution": "252000/400000",
+          "value": 63.0,
+          "display": "63.00",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "gross_margin",
+          "label": "毛利率",
+          "formula": "(营业收入-营业成本)/营业收入",
+          "substitution": "(245000-214000)/245000",
+          "value": 12.653061224489795,
+          "display": "12.65",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "net_margin",
+          "label": "净利率",
+          "formula": "净利润/营业收入",
+          "substitution": "2500/245000",
+          "value": 1.0204081632653061,
+          "display": "1.02",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "roe",
+          "label": "净资产收益率(ROE)",
+          "formula": "净利润/净资产",
+          "substitution": "2500/148000",
+          "value": 1.6891891891891893,
+          "display": "1.69",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "revenue_growth",
+          "label": "营业收入增长率",
+          "formula": "(本年-上年)/上年",
+          "substitution": "(245000-260000)/260000",
+          "value": -5.769230769230769,
+          "display": "-5.77",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "net_profit_growth",
+          "label": "净利润增长率",
+          "formula": "(本年-上年)/上年",
+          "substitution": "(2500-6000)/6000",
+          "value": -58.333333333333336,
+          "display": "-58.33",
+          "unit": "%",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "raw_inputs": {
+        "total_assets": {
+          "label": "资产总额",
+          "value_wan": 410000
+        },
+        "total_liabilities": {
+          "label": "负债总额",
+          "value_wan": 274700
+        },
+        "net_assets": {
+          "label": "所有者权益（净资产）",
+          "value_wan": 135300
+        },
+        "current_assets": {
+          "label": "流动资产",
+          "value_wan": 200000
+        },
+        "current_liabilities": {
+          "label": "流动负债",
+          "value_wan": 170000
+        },
+        "inventory": {
+          "label": "存货",
+          "value_wan": 105000
+        },
+        "operating_revenue": {
+          "label": "营业收入",
+          "value_wan": 230000
+        },
+        "operating_cost": {
+          "label": "营业成本",
+          "value_wan": 205000
+        },
+        "net_profit": {
+          "label": "净利润",
+          "value_wan": -4000
+        },
+        "distributable_profit": {
+          "label": "可分配利润",
+          "value_wan": -2500
+        },
+        "operating_cash_flow": {
+          "label": "经营活动现金流量净额",
+          "value_wan": -9000
+        }
+      },
+      "indicators": [
+        {
+          "code": "current_ratio",
+          "label": "流动比率",
+          "formula": "流动资产/流动负债",
+          "substitution": "200000/170000",
+          "value": 1.1764705882352942,
+          "display": "1.18",
+          "unit": "倍",
+          "note": ""
+        },
+        {
+          "code": "quick_ratio",
+          "label": "速动比率",
+          "formula": "(流动资产-存货)/流动负债",
+          "substitution": "(200000-105000)/170000",
+          "value": 0.5588235294117647,
+          "display": "0.56",
+          "unit": "倍",
+          "note": ""
+        },
+        {
+          "code": "ocf_to_cl",
+          "label": "经营现金流动负债比",
+          "formula": "经营活动现金流量净额/流动负债",
+          "substitution": "-9000/170000",
+          "value": -5.294117647058823,
+          "display": "-5.29",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "debt_ratio",
+          "label": "资产负债率",
+          "formula": "负债总额/资产总额",
+          "substitution": "274700/410000",
+          "value": 67.0,
+          "display": "67.00",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "gross_margin",
+          "label": "毛利率",
+          "formula": "(营业收入-营业成本)/营业收入",
+          "substitution": "(230000-205000)/230000",
+          "value": 10.869565217391305,
+          "display": "10.87",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "net_margin",
+          "label": "净利率",
+          "formula": "净利润/营业收入",
+          "substitution": "-4000/230000",
+          "value": -1.7391304347826086,
+          "display": "-1.74",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "roe",
+          "label": "净资产收益率(ROE)",
+          "formula": "净利润/净资产",
+          "substitution": "-4000/135300",
+          "value": -2.9563932002956395,
+          "display": "-2.96",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "revenue_growth",
+          "label": "营业收入增长率",
+          "formula": "(本年-上年)/上年",
+          "substitution": "(230000-245000)/245000",
+          "value": -6.122448979591836,
+          "display": "-6.12",
+          "unit": "%",
+          "note": ""
+        },
+        {
+          "code": "net_profit_growth",
+          "label": "净利润增长率",
+          "formula": "(本年-上年)/上年",
+          "substitution": "(-4000-2500)/2500",
+          "value": -260.0,
+          "display": "-260.00",
+          "unit": "%",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "identity_checks": [
+    {
+      "year": 2023,
+      "left": "资产总额(380000)",
+      "right": "负债总额(228000)+净资产(152000)",
+      "diff_wan": 0,
+      "ok": true
+    },
+    {
+      "year": 2024,
+      "left": "资产总额(400000)",
+      "right": "负债总额(252000)+净资产(148000)",
+      "diff_wan": 0,
+      "ok": true
+    },
+    {
+      "year": 2025,
+      "left": "资产总额(410000)",
+      "right": "负债总额(274700)+净资产(135300)",
+      "diff_wan": 0,
+      "ok": true
+    }
+  ]
+}

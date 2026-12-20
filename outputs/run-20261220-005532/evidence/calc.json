@@ -1,0 +1,9 @@
+{
+  "step": "calc",
+  "tool": "finance_calc.py",
+  "ok": true,
+  "at": "2026-12-20T00:55:32",
+  "coverage_multiple": 7.6719576719576725,
+  "meets_threshold": true,
+  "calc_json_sha256": "1a32a772bfb2933ff47729c8db634f29fb9fc0120ed5037a9636c9a1166b76e1"
+}

@@ -1,0 +1,13 @@
+{
+  "step": "write",
+  "agent": "bond-report-writer",
+  "ok": true,
+  "exit_code": 0,
+  "session_id": "session_6dfd59f3-1d24-489f-9f98-f8913ea7aadb",
+  "duration_sec": 51.2,
+  "at": "2026-12-20T13:22:38",
+  "artifacts": [
+    "report/03_draft_report.md"
+  ],
+  "structure_errors": null
+}

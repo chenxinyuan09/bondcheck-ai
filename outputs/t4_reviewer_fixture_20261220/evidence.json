@@ -1,0 +1,12 @@
+{
+  "demo": "T4 审核员把关（fixture 故意注入错数 7.67→12.00，明确标注非自然返工）",
+  "invocation": {
+    "ok": true,
+    "exit_code": 0,
+    "session_id": "session_2ad96cf4-9816-4f9d-a5fa-206ab847ba66",
+    "duration_sec": 37.0,
+    "error": null
+  },
+  "verdict": "REVISE",
+  "at": "2026-12-20T13:26:22"
+}

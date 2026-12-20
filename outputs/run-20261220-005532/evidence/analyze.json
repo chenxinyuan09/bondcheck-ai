@@ -1,0 +1,13 @@
+{
+  "step": "analyze",
+  "agent": "bond-financial-analyst",
+  "ok": true,
+  "exit_code": 0,
+  "session_id": "session_47f77cb8-6c11-434a-a4b0-290831e9a8af",
+  "duration_sec": 142.1,
+  "at": "2026-12-20T00:57:54",
+  "artifacts": [
+    "analysis/01_financial_analysis.md"
+  ],
+  "structure_errors": null
+}

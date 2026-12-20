@@ -1,0 +1,18 @@
+{"ts": "2026-12-20T00:44:02", "event": "run_created", "company": "/Users/yuan/aic/bondcheck-ai/data/companies/hongyuan_textile.json", "bond": "/Users/yuan/aic/bondcheck-ai/data/bonds/hongyuan_bond.json"}
+{"ts": "2026-12-20T00:44:02", "event": "run_resumed", "status": "IN_PROGRESS"}
+{"ts": "2026-12-20T00:44:02", "event": "gate", "message": "运行 run-20261220-004402：确认开始？（输入数据将锁定为只读）", "approved": true}
+{"ts": "2026-12-20T00:44:02", "event": "calc_done", "coverage": 0.45454545454545453, "meets": false}
+{"ts": "2026-12-20T00:44:02", "event": "agent_invoked", "step": "analyze", "agent": "bond-financial-analyst", "attempt": 1}
+{"ts": "2026-12-20T00:45:06", "event": "step_done", "step": "analyze", "round": 1}
+{"ts": "2026-12-20T00:45:06", "event": "agent_invoked", "step": "check", "agent": "bond-regulatory-researcher", "attempt": 1}
+{"ts": "2026-12-20T00:47:52", "event": "check_items", "pass": 4, "fail": 1, "unknown": 6}
+{"ts": "2026-12-20T00:47:52", "event": "step_done", "step": "check", "round": 1}
+{"ts": "2026-12-20T00:47:52", "event": "agent_invoked", "step": "write", "agent": "bond-report-writer", "attempt": 1}
+{"ts": "2026-12-20T00:49:10", "event": "step_done", "step": "write", "round": 1}
+{"ts": "2026-12-20T00:49:10", "event": "agent_invoked", "step": "review", "agent": "bond-independent-reviewer", "attempt": 1}
+{"ts": "2026-12-20T00:50:56", "event": "review_verdict", "round": 1, "verdict": "PASS"}
+{"ts": "2026-12-20T00:50:56", "event": "step_done", "step": "review", "round": 1}
+{"ts": "2026-12-20T00:50:56", "event": "gate_pending", "message": "质量审核 PASS。发行条件初筛（Python）：覆盖倍数 0.45 倍 → 不满足门槛（与质量结论独立）。批准交付？（即使条件不满足，正确揭示风险的报告也可交付）"}
+{"ts": "2026-12-20T00:54:37", "event": "run_resumed", "status": "IN_PROGRESS"}
+{"ts": "2026-12-20T00:54:37", "event": "gate", "message": "质量审核 PASS。发行条件初筛（Python）：覆盖倍数 0.45 倍 → 不满足门槛（与质量结论独立）。批准交付？（", "approved": true}
+{"ts": "2026-12-20T00:54:37", "event": "delivered"}

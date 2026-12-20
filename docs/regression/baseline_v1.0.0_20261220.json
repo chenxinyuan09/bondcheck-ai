@@ -1,0 +1,61 @@
+{
+  "captured_at": "2026-12-20",
+  "kb_version": "1.0.0",
+  "finance_calc_COVERAGE_THRESHOLD": 1.0,
+  "cases": {
+    "caseA": {
+      "coverage_multiple_full_precision": 7.6719576719576725,
+      "meets_threshold": true,
+      "check_items": {
+        "SEC-15-1": "pass",
+        "SEC-15-2": "pass",
+        "CB-222-14-3": "pass",
+        "SEC-15-3": "pass",
+        "SEC-15-YT": "pass",
+        "CB-222-13": "pass",
+        "SEC-17-1": "pass",
+        "SEC-17-2": "pass",
+        "CB-222-14-2": "unknown",
+        "SEC-16": "unknown",
+        "CB-222-16": "pass"
+      },
+      "conclusion": "通过"
+    },
+    "caseB": {
+      "coverage_multiple_full_precision": 0.45454545454545453,
+      "meets_threshold": false,
+      "check_items": {
+        "SEC-15-1": "unknown",
+        "SEC-15-2": "fail",
+        "CB-222-14-3": "unknown",
+        "SEC-15-3": "pass",
+        "SEC-15-YT": "pass",
+        "CB-222-13": "pass",
+        "SEC-17-1": "pass",
+        "SEC-17-2": "pass",
+        "CB-222-14-2": "unknown",
+        "SEC-16": "unknown",
+        "CB-222-16": "pass"
+      },
+      "conclusion": "未通过初筛"
+    },
+    "caseA2": {
+      "coverage_multiple_full_precision": 7.6719576719576725,
+      "meets_threshold": true,
+      "check_items": {
+        "SEC-15-1": "unknown",
+        "SEC-15-2": "pass",
+        "CB-222-14-3": "pass",
+        "SEC-15-3": "pass",
+        "SEC-15-YT": "pass",
+        "CB-222-13": "pass",
+        "SEC-17-1": "unknown",
+        "SEC-17-2": "unknown",
+        "CB-222-14-2": "unknown",
+        "SEC-16": "unknown",
+        "CB-222-16": "pass"
+      },
+      "conclusion": "待核实"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+【明确标注】以下演示使用 MockInvoker 模拟审核员输出（本地构造，非真实 Agent 调用），
+仅验证"返工两次后通过"与"第3轮仍 REVISE 则 FAILED 拒交付"的状态机语义。
+真实运行中的自然返工见各运行 run_log.jsonl 的 rework 事件（本阶段案例A/B 均未发生返工）。
+
+test_rework_twice_then_pass (tests.test_runner_control.TestReworkAndCap.test_rework_twice_then_pass) ... ok
+test_third_round_revise_fails (tests.test_runner_control.TestReworkAndCap.test_third_round_revise_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.039s
+
+OK

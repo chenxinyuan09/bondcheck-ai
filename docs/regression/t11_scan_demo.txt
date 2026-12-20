@@ -1,0 +1,8 @@
+T11 脱敏扫描演示（2026-12-20）
+方法：临时目录放入含 5 类模拟敏感样本的 fixtures（不入库），scan_path 全量扫描。
+结果：检出 4 处：
+  [API密钥(sk-)] /var/folders/t2/17qcp7057_35s_9bmxkvjhlw0000gn/T/tmp2hpdz375/fake_docs.md 第1行: 〔模拟API密钥样本：sk-前缀+32位字母数字，已整体脱敏〕
+  [邮箱] /var/folders/t2/17qcp7057_35s_9bmxkvjhlw0000gn/T/tmp2hpdz375/fake_docs.md 第1行: 〔模拟邮箱样本，已脱敏〕
+  [手机号] /var/folders/t2/17qcp7057_35s_9bmxkvjhlw0000gn/T/tmp2hpdz375/fake_docs.md 第1行: 〔模拟手机号样本，已脱敏〕
+  [身份证号] /var/folders/t2/17qcp7057_35s_9bmxkvjhlw0000gn/T/tmp2hpdz375/fake_docs.md 第1行: 〔模拟身份证号样本，已脱敏〕
+注：样本值已脱敏归档；演示在临时目录进行，fixtures 不入库。
